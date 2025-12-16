@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: pg_dual_lab
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: erp
+    ports:
+      - "5432:5432"
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c work_mem=4MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=200
+      -c log_lock_waits=on
+      -c deadlock_timeout=1s
+      -c checkpoint_timeout=5min
+      -c max_wal_size=512MB
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  dual-lab:
+    image: postgres:15
+    depends_on:
+      - postgres
+    volumes:
+      - ./scripts:/scripts
+    entrypoint: ["bash", "/scripts/run_dual_lab.sh"]
+
+volumes:
+  pgdata:
